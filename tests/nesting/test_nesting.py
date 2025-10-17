@@ -1,0 +1,57 @@
+# Copyright (C) 2019-2024 Intel Corporation
+# SPDX-License-Identifier: BSD-3-Clause
+
+import logging
+import unittest
+from pathlib import Path
+
+from codebasin import CodeBase, finder
+
+
+class TestNesting(unittest.TestCase):
+    """
+    Simple test of ability to handle nested definition scopes
+    """
+
+    def setUp(self):
+        self.rootdir = Path(__file__).parent.resolve()
+        logging.disable()
+
+        self.expected_setmap = {
+            frozenset(["CPU"]): 6,
+            frozenset(["GPU"]): 6,
+            frozenset(["CPU", "GPU"]): 5,
+        }
+
+    def test_yaml(self):
+        """nesting/nesting.yaml"""
+        codebase = CodeBase(self.rootdir)
+        configuration = {
+            "CPU": [
+                {
+                    "file": str(self.rootdir / "main.cpp"),
+                    "defines": ["CPU"],
+                    "include_paths": [],
+                    "include_files": [],
+                },
+            ],
+            "GPU": [
+                {
+                    "file": str(self.rootdir / "main.cpp"),
+                    "defines": ["GPU"],
+                    "include_paths": [],
+                    "include_files": [],
+                },
+            ],
+        }
+        state = finder.find(self.rootdir, codebase, configuration)
+        setmap = state.get_setmap(codebase)
+        self.assertDictEqual(
+            setmap,
+            self.expected_setmap,
+            "Mismatch in setmap",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
