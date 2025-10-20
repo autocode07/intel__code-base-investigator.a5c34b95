@@ -919,12 +919,11 @@ class Parser:
         """
         Match a token of the specified type and advance position.
         """
-        if isinstance(self.cursor(), token_type):
-            token = self.cursor()
-            self.pos += 1
-        else:
-            raise ParseError(f"Expected {token_type!s}.")
-        return token
+        if self.current_token and self.current_token.type == token_type:
+            token = self.current_token
+            self.advance()
+            return token
+        return False
 
     def match_value(self, token_type, token_value):
         """
