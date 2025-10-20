@@ -99,28 +99,6 @@ class FileParser:
         self._filename = os.path.abspath(_filename)
 
     @staticmethod
-    def handle_directive(out_tree, groups, logical_line):
-        """
-        Handle inserting code and directive nodes, where appropriate.
-        Update the file group, and reset the code and directive groups.
-        """
-        # We will actually use this directive, if it is not empty
-        # We need to finalize the previously started
-        # CodeNode (if there was one) before processing
-        # this DirectiveNode
-        if not groups["code"].empty():
-            FileParser.insert_code_node(out_tree, groups["code"])
-            groups["file"].merge(groups["code"])
-
-        FileParser.insert_directive_node(
-            out_tree,
-            groups["directive"],
-            logical_line,
-        )
-
-        groups["file"].merge(groups["directive"])
-
-    @staticmethod
     def insert_code_node(tree, line_group):
         """
         Build a code node, and insert it into the source tree
